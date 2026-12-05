@@ -279,6 +279,100 @@
       .footer { grid-template-columns: minmax(185px, .9fr) minmax(320px, 1.5fr) minmax(205px, .9fr); gap: 7px; }
       .ticker-item { gap: 4px; }
     }
+    /* =====================================================================
+       YILBAŞI TEMASI (body.holiday): tarih aralığında JS kendiliğinden açar/kapatır.
+       Hafif tutuldu: yalnızca transform/opacity animasyonu, blur ve backdrop-filter yok.
+       ===================================================================== */
+    body.holiday { --accent: #ffc857; --accent-soft: rgba(255, 200, 87, .28); }
+    .holiday-layer {
+      background:
+        radial-gradient(ellipse at 50% -14%, rgba(255, 200, 87, .22), transparent 52%),
+        radial-gradient(ellipse at 94% 102%, rgba(255, 112, 96, .17), transparent 46%);
+    }
+    body.holiday .holiday-layer { opacity: 1; }
+    body.holiday .info-bar { background: rgba(255, 200, 87, .08); }
+    body.holiday .day-card.today { background: rgba(255, 200, 87, .09); }
+    body.holiday .ticker-item.closing .state, body.holiday .ticker-item.soon .state { background: rgba(255, 200, 87, .22); }
+    body.holiday #wg2 stop { stop-color: #ffc857; }          /* dalganın turuncu katmanı altın olur */
+    body.holiday-greeting .welcome-text { color: #ffe3a3; }
+
+    /* Kar: az sayıda küçük tanecik, yalnızca transform ile düşer */
+    .snow { position: fixed; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; contain: strict; }
+    .snow i { position: absolute; top: 0; border-radius: 50%; background: #fff; animation-timing-function: linear; animation-iteration-count: infinite; }
+    .snow i.f0 { animation-name: snowA; } .snow i.f1 { animation-name: snowB; } .snow i.f2 { animation-name: snowC; }
+    @keyframes snowA { from { transform: translate3d(0, -6vh, 0); } to { transform: translate3d(3vw, 108vh, 0); } }
+    @keyframes snowB { from { transform: translate3d(0, -6vh, 0); } to { transform: translate3d(-4vw, 108vh, 0); } }
+    @keyframes snowC { 0% { transform: translate3d(0, -6vh, 0); } 50% { transform: translate3d(2.5vw, 50vh, 0); } 100% { transform: translate3d(-1.5vw, 108vh, 0); } }
+
+    /* Işık zinciri: üst kenarda sarkan tel + yanıp sönen ampuller (3 grup, yalnızca opacity) */
+    .garland { position: fixed; top: 0; left: 0; right: 0; height: clamp(20px, 2.1vw, 36px); z-index: 3; pointer-events: none; }
+    .garland svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .garland .g { position: absolute; inset: 0; animation: bulbTwinkle 2.7s ease-in-out infinite; }
+    .garland .g1 { animation-delay: -.9s; } .garland .g2 { animation-delay: -1.8s; }
+    /* Ampuller beyaz kar yığınının üstünde de seçilsin diye doygun renkli, ince koyu çerçeveli; sönme payı az */
+    .garland b { position: absolute; width: clamp(7px, .58vw, 12px); height: clamp(10px, .85vw, 16px); transform: translateX(-50%); border-radius: 50% 50% 50% 50% / 38% 38% 62% 62%; background: currentColor; box-shadow: 0 0 0 1px rgba(10, 25, 45, .4), 0 0 clamp(5px, .5vw, 10px) currentColor; }
+    .garland .c0 { color: #ff9500; } .garland .c1 { color: #e5252f; } .garland .c2 { color: #12a150; } .garland .c3 { color: #1f7fe0; }
+    @keyframes bulbTwinkle { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+
+    /* Süsler: kapların üstünde kar birikintisi, şapka, şeker bastonları (yalnızca statik çizim, animasyon yok) */
+    :root { --pad: clamp(9px, 1.1vw, 23px); }                 /* .dashboard kenar boşluğuyla aynı */
+    .xm { display: none; }
+    body.holiday .xm { display: block; }
+    /* Ana kapların (header, ana panel, alt kartlar) kar yığını: kabın ÜSTÜNDE duran ayrı katman. Her kapta farklı
+       kalınlık ve şekil var; konum ve boyutu JS (placeSnow) kabın ölçüsüne göre verir. Uçlar köşe yuvarlağında solar. */
+    .snowtops { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
+    .snowtops i { position: absolute; background-repeat: no-repeat; background-size: 100% 100%; }
+    /* Fotoğraf ve geri sayım kutusunun içine oturan daha ince kar (kutunun kendi kenarına dayanır) */
+    body.holiday .cd-box { position: relative; overflow: hidden; }
+    body.holiday .food-photo-wrap::after, body.holiday .cd-box::after {
+      content: ""; position: absolute; top: 0; left: 0; right: 0; z-index: 8; pointer-events: none;
+      height: clamp(11px, .95vw, 19px);
+      background: var(--snow-in) no-repeat var(--cap-x, 0%) 0 / var(--cap-w, 100%) 100%;
+    }
+    /* aynı çizimden farklı kesitler: sağdaki fotoğraf aynalanır, geri sayım kutuları farklı yerinden gösterilir */
+    /* kar yığınının en kalın yerinde bile yazılara değmesin diye birkaç piksel ek boşluk */
+    body.holiday .header { padding-top: 16px; }
+    body.holiday .currency-card { padding-top: calc(clamp(9px, 1vw, 18px) + 5px); }
+    @media (max-height: 800px) { body.holiday .slide { padding-top: 18px; } }
+    body.holiday .col-right .food-photo-wrap::after { transform: scaleX(-1); }
+    body.holiday .cd-box::after { --cap-w: 170%; }
+    body.holiday .cd-box:nth-child(1)::after { --cap-x: 0%; }
+    body.holiday .cd-box:nth-child(2)::after { --cap-x: 100%; }
+    body.holiday .cd-box:nth-child(3)::after { --cap-x: 40%; }
+    body.holiday .cd-box:nth-child(4)::after { --cap-x: 75%; }
+    /* Şapka: header'ın sol üst köşesinde (ışık zincirinin de üstünde durması için sayfa seviyesinde) */
+    .xm-hat { position: fixed; z-index: 4; left: calc(var(--pad) + clamp(2px, .4vw, 8px)); top: clamp(0px, .1vw, 2px); width: clamp(44px, 3.4vw, 66px); height: auto; transform: rotate(-13deg); transform-origin: 50% 90%; pointer-events: none; }
+    /* Şeker bastonları: ana panelin alt köşelerinde (bilgi şeridinin boş kenar boşluğunda) */
+    .xm-cane { position: absolute; z-index: 9; bottom: 3px; width: clamp(22px, 2vw, 38px); height: auto; pointer-events: none; transform-origin: 50% 100%; }
+    .xm-cane.l { left: clamp(14px, 1.7vw, 34px); transform: rotate(-9deg); }
+    .xm-cane.r { right: clamp(14px, 1.7vw, 34px); transform: scaleX(-1) rotate(-9deg); }
+    /* Alt şeridin üst çizgisi şeker şeridi olur */
+    body.holiday .ticker { border-top: 0; }
+    body.holiday .ticker::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: clamp(3px, .3vw, 5px); background: repeating-linear-gradient(-45deg, #e63946 0 7px, #fff 7px 14px); opacity: .92; }
+
+    /* Geri sayım slaytı */
+    .countdown-slide { flex-direction: column; }
+    .cd-inner { display: flex; flex-direction: column; align-items: center; text-align: center; gap: clamp(12px, 2.4vh, 30px); width: 100%; }
+    .cd-inner .eyebrow { margin-bottom: 0; }
+    .cd-count { display: flex; align-items: stretch; justify-content: center; gap: clamp(10px, 1.6vw, 32px); }
+    .cd-box { min-width: clamp(96px, 11.5vw, 230px); display: flex; flex-direction: column; align-items: center; gap: clamp(4px, 1vh, 12px); padding: clamp(12px, 2.4vh, 28px) clamp(10px, 1.2vw, 24px); background: rgba(2, 8, 17, .24); border: 1px solid var(--accent-soft); border-radius: clamp(18px, 1.8vw, 34px); }
+    .cd-num { font-size: clamp(44px, 9.5vh, 120px); line-height: 1; font-weight: var(--w-bold); font-variant-numeric: tabular-nums; }
+    .cd-lab { font-size: clamp(10px, 1.7vh, 17px); letter-spacing: 3px; font-weight: 700; color: var(--accent); }
+    .cd-sub { font-size: clamp(15px, 1.3vw, 25px); font-weight: var(--w-light); color: var(--soft); letter-spacing: .5px; }
+    .cd-party { display: none; flex-direction: column; align-items: center; gap: clamp(8px, 1.6vh, 20px); }
+    .cd-happy { font-size: clamp(30px, 5.4vh, 70px); font-weight: var(--w-bold); letter-spacing: clamp(3px, .5vw, 10px); }
+    .cd-year { font-size: clamp(84px, 21vh, 250px); line-height: 1; font-weight: var(--w-bold); color: var(--accent); font-variant-numeric: tabular-nums; }
+    .cd-wish { font-size: clamp(15px, 1.3vw, 25px); font-weight: var(--w-light); color: var(--soft); }
+    .countdown-slide.celebrate .cd-count, .countdown-slide.celebrate .cd-sub, .countdown-slide.celebrate .eyebrow { display: none; }
+    .countdown-slide.celebrate .cd-party { display: flex; }
+    .slide.active .cd-box { animation: rise .6s ease both; }
+    .slide.active .cd-box:nth-child(2) { animation-delay: .12s; }
+    .slide.active .cd-box:nth-child(3) { animation-delay: .24s; }
+    .slide.active .cd-box:nth-child(4) { animation-delay: .36s; }
+    .slide.active .cd-party > * { animation: rise .6s ease both; }
+    .slide.active .cd-party > :nth-child(2) { animation-delay: .15s; }
+    .slide.active .cd-party > :nth-child(3) { animation-delay: .3s; }
+
     /* NOT: "prefers-reduced-motion" kuralı bilerek yok. TV'de Android animasyon ayarı kapalıysa
        tarayıcı bu modu bildirir ve ekrandaki tüm animasyonlar donardı. */
   </style>
@@ -286,6 +380,17 @@
 <body class="theme-day">
   <div class="theme-layer night-layer" aria-hidden="true"></div>
   <div class="theme-layer sunset-layer" aria-hidden="true"></div>
+  <div class="theme-layer holiday-layer" aria-hidden="true"></div>
+  <div class="snow" id="snow" aria-hidden="true"></div>
+  <div class="snowtops" id="snowtops" aria-hidden="true"></div>
+  <div class="garland" id="garland" aria-hidden="true"></div>
+  <svg class="xm xm-hat" viewBox="0 0 104 88" aria-hidden="true" focusable="false">
+    <path d="M6 72C10 38 34 10 62 10C76 10 86 18 88 32C90 46 94 60 98 72Z" fill="#e63946"/>
+    <path d="M6 72C10 38 34 10 62 10C50 26 44 48 50 72Z" fill="#b71f2c" opacity=".55"/>
+    <rect x="0" y="62" width="104" height="24" rx="12" fill="#fff"/>
+    <rect x="6" y="78" width="92" height="8" rx="4" fill="#cfe0ef"/>
+    <circle cx="88" cy="30" r="10" fill="#fff"/>
+  </svg>
 
   <main class="dashboard" aria-label="Coastline Orange Hotel resepsiyon ekranı">
     <header class="header glass-panel">
@@ -313,6 +418,16 @@
       <div class="ticker">
         <div class="ticker-items" id="tickerItems"></div>
       </div>
+      <svg class="xm xm-cane l" viewBox="0 0 44 120" aria-hidden="true" focusable="false">
+        <defs><pattern id="caneA" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="16" height="16" fill="#fff"/><rect width="8" height="16" fill="#e63946"/></pattern></defs>
+        <path d="M13 117V35A14 14 0 0 1 41 35V42" fill="none" stroke="rgba(0,0,0,.28)" stroke-width="14" stroke-linecap="round"/>
+        <path d="M13 117V35A14 14 0 0 1 41 35V42" fill="none" stroke="url(#caneA)" stroke-width="11" stroke-linecap="round"/>
+      </svg>
+      <svg class="xm xm-cane r" viewBox="0 0 44 120" aria-hidden="true" focusable="false">
+        <defs><pattern id="caneB" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="16" height="16" fill="#fff"/><rect width="8" height="16" fill="#e63946"/></pattern></defs>
+        <path d="M13 117V35A14 14 0 0 1 41 35V42" fill="none" stroke="rgba(0,0,0,.28)" stroke-width="14" stroke-linecap="round"/>
+        <path d="M13 117V35A14 14 0 0 1 41 35V42" fill="none" stroke="url(#caneB)" stroke-width="11" stroke-linecap="round"/>
+      </svg>
     </section>
 
     <footer class="footer">
@@ -376,8 +491,13 @@
       currencyRefreshMs: 60 * 60 * 1000,
       languageDurationMs: 6000,
       // Slayt türüne göre gösterim süreleri (ms)
-      durations: { menu: 4000, weather: 12000, guide: 8500, menuQr: 8500 },
+      durations: { menu: 4000, weather: 12000, countdown: 8000, guide: 8500, menuQr: 8500 },
       soonMinutes: 30,
+      // Yılbaşı teması: tarih aralığında kendiliğinden açılır, bitince kendiliğinden kapanır (ay-gün biçiminde).
+      // mode: 'auto' = tarihe göre | 'on' = hep açık | 'off' = hep kapalı.
+      // Denemek için sayfa adresinin sonuna ?holiday=on (veya ?holiday=off) yazabilirsiniz.
+      // greetingFrom: "Mutlu Yıllar" karşılama yazısının başladığı gün. snowflakes: kar tanesi sayısı (0 = kar yok).
+      holiday: { mode: 'auto', from: '12-07', to: '01-07', greetingFrom: '12-24', snowflakes: 16 },
       // Google Maps konum QR kodu.
       mapUrl: 'https://www.google.com/maps/search/?api=1&query=Coastline+Orange+Hotel+Antalya',
       // Otelin Elektraweb dijital menüsü.
@@ -390,13 +510,13 @@
 
     // Üst başlıktaki dil döngüsü + durum rozeti kelimeleri
     const LANGUAGES = [
-      { code: 'tr', locale: 'tr-TR', label: 'TR', welcome: 'Hoş Geldiniz',
+      { code: 'tr', locale: 'tr-TR', label: 'TR', welcome: 'Hoş Geldiniz', festive: 'Mutlu Yıllar',
         status: { open: 'AÇIK', closing: 'YAKINDA KAPANIYOR', soon: 'YAKINDA AÇILIYOR', closed: 'KAPALI' } },
-      { code: 'en', locale: 'en-GB', label: 'EN', welcome: 'Welcome',
+      { code: 'en', locale: 'en-GB', label: 'EN', welcome: 'Welcome', festive: 'Happy New Year',
         status: { open: 'OPEN', closing: 'CLOSING SOON', soon: 'OPENING SOON', closed: 'CLOSED' } },
-      { code: 'de', locale: 'de-DE', label: 'DE', welcome: 'Willkommen',
+      { code: 'de', locale: 'de-DE', label: 'DE', welcome: 'Willkommen', festive: 'Frohes Neues Jahr',
         status: { open: 'OFFEN', closing: 'SCHLIESST BALD', soon: 'ÖFFNET BALD', closed: 'GESCHLOSSEN' } },
-      { code: 'ru', locale: 'ru-RU', label: 'RU', welcome: 'Добро пожаловать',
+      { code: 'ru', locale: 'ru-RU', label: 'RU', welcome: 'Добро пожаловать', festive: 'С Новым годом',
         status: { open: 'ОТКРЫТО', closing: 'СКОРО ЗАКРОЕТСЯ', soon: 'СКОРО ОТКРОЕТСЯ', closed: 'ЗАКРЫТО' } }
     ];
 
@@ -407,7 +527,7 @@
       { label: { tr: 'RESTORAN', en: 'RESTAURANT', de: 'RESTAURANT', ru: 'РЕСТОРАН'  }, open: '12:00', close: '22:00' },
       { label: { tr: 'LOBİ BAR', en: 'LOBBY BAR',  de: 'LOBBYBAR',   ru: 'ЛОББИ-БАР' }, open: '08:00', close: '24:00' },
       { label: { tr: 'HAVUZ',    en: 'POOL',       de: 'POOL',       ru: 'БАССЕЙН'   }, open: '08:00', close: '20:00' },
-      { label: { tr: 'FİTNESS',  en: 'GYM',        de: 'FITNESS',    ru: 'ФИТНЕС'    }, open: '08:00', close: '22:00' }
+      { label: { tr: 'FİTNESS',  en: 'GYM',        de: 'FITNESS',    ru: 'ФИТНЕС'    }, open: '10:00', close: '22:00' }
     ];
 
     // Sürekli görünen bilgi şeridi (slaytların dışında, saat şeridinin üstünde)
@@ -426,6 +546,8 @@
 
     // Header dışındaki tüm içerik İngilizce kalır.
     const TEXT = {
+      cdTitle: 'NEW YEAR COUNTDOWN', cdUntil: 'Counting down to', cdHappy: 'HAPPY NEW YEAR', cdWish: 'Wishing you a year full of health and happiness',
+      cdDays: 'DAYS', cdHours: 'HOURS', cdMinutes: 'MINUTES', cdSeconds: 'SECONDS',
       guideEyebrow: 'COASTLINE ORANGE HOTEL', guideTitle: 'FIND US', guideSub: 'Scan the QR code with your phone to open our location in Maps.', guideQr: 'OPEN IN MAPS',
       menuEyebrow: 'COASTLINE ORANGE HOTEL', menuTitle: 'DIGITAL MENU', menuSub: 'Scan this QR code to view our current food and drinks menu on your phone.', menuQr: 'OPEN MENU',
       feelsLike: 'Feels like', weatherUnavailable: 'Weather unavailable', rateUnavailable: 'Rates unavailable', rateUpdated: 'Updated', rateNote: 'Reference only',
@@ -481,6 +603,14 @@
       fmt: new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: zone })
     }));
 
+    // Antalya duvar saati (yıl, ay, gün, saat, dakika, saniye): TV'nin kendi saat dilimi ne olursa olsun
+    const wallFmt = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
+    function wallNow() {
+      const o = {};
+      wallFmt.formatToParts(new Date()).forEach(p => { if (p.type !== 'literal') o[p.type] = Number(p.value); });
+      return o;
+    }
+
     const toMin = t => { const p = String(t).split(':'); return Number(p[0]) * 60 + Number(p[1]); };
     const nowMin = () => toMin(hmFmt.format(new Date()));
     const minutesFromIso = iso => (iso ? toMin(String(iso).slice(11, 16)) : null);
@@ -495,6 +625,10 @@
     let currentSlide = 0;
     let currentLanguageIndex = 0;
     let latestWeatherPayload = null;
+    let holiday = { on: false, greeting: false, cd: null };   // yılbaşı teması durumu (updateHoliday günceller)
+    let decorBuilt = false;
+    let cdTimer = 0;
+    let cdRefs = null;
     let latestSea = null;
     let sunTimes = { sunrise: null, sunset: null };
     let tickTimer = 0;
@@ -554,6 +688,21 @@
         </div>`;
     }
 
+    function countdownSlide() {
+      const box = (id, key) => `<div class="cd-box"><span class="cd-num" id="${id}">00</span><span class="cd-lab">${tr(key)}</span></div>`;
+      return `
+        <div class="cd-inner">
+          <div class="eyebrow">${tr('cdTitle')}</div>
+          <div class="cd-count">${box('cdD', 'cdDays')}${box('cdH', 'cdHours')}${box('cdM', 'cdMinutes')}${box('cdS', 'cdSeconds')}</div>
+          <div class="cd-sub" id="cdSub"></div>
+          <div class="cd-party">
+            <div class="cd-happy">${tr('cdHappy')}</div>
+            <div class="cd-year" id="cdYear"></div>
+            <div class="cd-wish">${tr('cdWish')}</div>
+          </div>
+        </div>`;
+    }
+
     function qrFallbackUrl(data) {
       return 'https://api.qrserver.com/v1/create-qr-code/?size=480x480&margin=8&data=' + encodeURIComponent(data);
     }
@@ -574,6 +723,7 @@
         items.push({ type: 'menu', index: i, food: foodItems[i], drink: drinkItems[i] });
       }
       items.push({ type: 'weather' });
+      items.push({ type: 'countdown' });   // yalnızca yılbaşı temasında görünür
       items.push({ type: 'guide' });
       items.push({ type: 'menuQr' });
 
@@ -583,7 +733,7 @@
         const slide = document.createElement('div');
         slide.dataset.kind = item.type;
         const kindClass = {
-          menu: 'menu-slide', weather: 'weather-slide',
+          menu: 'menu-slide', weather: 'weather-slide', countdown: 'countdown-slide',
           guide: 'guide-slide qr-slide', menuQr: 'menu-qr-slide qr-slide'
         }[item.type];
         slide.className = 'slide' + (index === 0 ? ' active' : '') + ' ' + kindClass;
@@ -599,6 +749,8 @@
           });
         } else if (item.type === 'weather') {
           slide.innerHTML = weatherSlide();
+        } else if (item.type === 'countdown') {
+          slide.innerHTML = countdownSlide();
         } else if (item.type === 'guide') {
           slide.innerHTML = qrSlide(tr('guideEyebrow'), tr('guideTitle'), tr('guideSub'), tr('guideQr'), 'Coastline Orange Hotel Google Maps QR code');
           setupQrImage(slide.querySelector('.qr-code'), CONFIG.qrMapFile, CONFIG.mapUrl);
@@ -610,7 +762,7 @@
 
         const dot = document.createElement('span');
         dot.className = 'dot' + (index === 0 ? ' active' : '') + (item.type === 'weather' ? ' weather-dot' : '');
-        if (item.type === 'weather') dot.style.display = 'none'; // hava verisi gelince görünür
+        if (item.type === 'weather' || item.type === 'countdown') dot.style.display = 'none'; // veri / tema gelince görünür
         dotsFrag.appendChild(dot);
       });
       sliderEl.replaceChildren(slideFrag);
@@ -642,7 +794,13 @@
     }
 
     /* ---- Slayt geçişi ---- */
-    function slideAvailable(slide) { return slide.dataset.kind !== 'weather' || !!latestWeatherPayload; }
+    // Hava slaytı veri gelince, geri sayım slaytı yılbaşı teması açıkken (ve gösterilecek bir şey varsa) döner
+    function slideAvailable(slide) {
+      const kind = slide.dataset.kind;
+      if (kind === 'weather') return !!latestWeatherPayload;
+      if (kind === 'countdown') return holiday.on && !!holiday.cd;
+      return true;
+    }
     function nextIndex(from) {
       for (let step = 1; step <= slides.length; step++) {
         const i = (from + step) % slides.length;
@@ -675,7 +833,8 @@
     }
     function syncDots() {
       slides.forEach((s, i) => {
-        if (s.dataset.kind === 'weather') dots[i].style.display = slideAvailable(s) ? '' : 'none';
+        const kind = s.dataset.kind;
+        if (kind === 'weather' || kind === 'countdown') dots[i].style.display = slideAvailable(s) ? '' : 'none';
       });
     }
 
@@ -786,12 +945,248 @@
       cl.toggle('theme-sunset', isSunset);
     }
 
+    /* ---- Yılbaşı teması ---- */
+    const mdValue = s => { const p = String(s).split('-'); return Number(p[0]) * 100 + Number(p[1]); };
+    // Yıl başını aşan aralıklar (12-10 → 01-07) için de çalışır
+    const mdWithin = (v, a, b) => (a <= b ? v >= a && v <= b : v >= a || v <= b);
+
+    function holidayState(w) {
+      const h = CONFIG.holiday;
+      let mode = h.mode;
+      try {
+        const q = new URLSearchParams(window.location.search).get('holiday');
+        if (q === 'on' || q === 'off') mode = q;
+      } catch (e) { /* adres okunamazsa ayardaki mod geçerli */ }
+      if (mode === 'off') return { on: false, greeting: false };
+      if (mode === 'on') return { on: true, greeting: true };
+      const v = w.month * 100 + w.day;
+      return { on: mdWithin(v, mdValue(h.from), mdValue(h.to)), greeting: mdWithin(v, mdValue(h.greetingFrom), mdValue(h.to)) };
+    }
+
+    /* ---- Kar yığını çizimi ----
+       Aynı tohum aynı şekli verir. Her kap kendi genişliğinde ve kendi tohumuyla çizildiği için hiçbiri ötekine
+       benzemez: yer yer ince, yer yer yığılmış kalınlık, farklı büyüklükte yumrular, buz sarkıtları. */
+    function seeded(seed) {
+      let s = seed >>> 0;
+      return () => {
+        s = (s + 0x6D2B79F5) >>> 0;
+        let t = s;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    // Kar yığını çizimi (40 birim yüksekliğinde, W birim genişliğinde SVG, CSS arka planı olarak verilir).
+    //  W      : genişlik (birim). Her kap kendi ölçüsünde ve kendi tohumuyla ürettiği için hiçbiri ötekine benzemez.
+    //  mound  : true = kabın üstüne oturan yığın (üstü de tümsek tümsek), false = kabın içine oturan ince kar
+    //  taper  : uçlarda kalınlığın sıfıra indiği uzunluk (köşe yuvarlağı); 0 = incelme yok
+    function snowShape(seed, W, mound, taper) {
+      const H = 40, STEP = 10, EDGE = mound ? 16 : 0, MAXD = mound ? 17 : 30, TAU = 2 * Math.PI;
+      const rnd = seeded(seed);
+      const f = v => v.toFixed(1);
+      // alt kenardaki sarkan yumrular: farklı genişlik ve derinlikte
+      const lobes = [];
+      for (let x = -20 + rnd() * 30; x < W + 40; x += 20 + rnd() * 50) lobes.push({ x, w: 11 + rnd() * 30, a: 3 + rnd() * 11 });
+      // üst kenardaki tepecikler
+      const hills = [];
+      for (let x = -30 + rnd() * 50; x < W + 60; x += 40 + rnd() * 90) hills.push({ x, w: 24 + rnd() * 60, a: 3 + rnd() * 11 });
+      const p1 = rnd() * TAU, p2 = rnd() * TAU, k1 = 1.4 + rnd() * 1.6, k2 = 3 + rnd() * 3;
+      // yavaş ince/kalın değişimi: yer yer yığılmış, yer yer ince bir tabaka
+      const swell = x => 0.5 + 0.34 * Math.sin(TAU * k1 * x / W + p1) + 0.24 * Math.sin(TAU * k2 * x / W + p2);
+      const gauss = (list, x) => {
+        let s = 0;
+        for (const l of list) { const d = (x - l.x) / l.w; if (d > -3 && d < 3) s += l.a * Math.exp(-d * d); }
+        return s;
+      };
+      const smoothstep = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
+      const tp = x => (taper > 0 ? Math.sqrt(smoothstep(Math.min(x, W - x) / taper)) : 1);
+      // tavana yaklaşırken yumuşakça sıkışır (düz tepe oluşmaz); %70'ine kadar doğrusal
+      const soft = (v, m) => (v < m * 0.7 ? Math.max(0, v) : m * 0.7 + m * 0.3 * (1 - Math.exp(-(v - m * 0.7) / (m * 0.3))));
+      const depth = x => Math.max(3, soft((4 + gauss(lobes, x)) * (0.5 + 0.75 * swell(x)) * 1.3, MAXD)) * tp(x);
+      const rise = x => (mound ? Math.max(1.5, soft((2 + gauss(hills, x) * (0.45 + 1.1 * swell(x))) * 1.25, EDGE - 0.5)) * tp(x) : 0);
+      const xs = [];
+      for (let x = 0; x < W; x += STEP) xs.push(x);
+      xs.push(W);
+      // orta nokta yöntemiyle yumuşatılmış yol (ilk noktadan sonrasını yazar)
+      const smooth = pts => {
+        let d = '';
+        for (let i = 1; i < pts.length - 1; i++) {
+          d += `Q${f(pts[i][0])} ${f(pts[i][1])} ${f((pts[i][0] + pts[i + 1][0]) / 2)} ${f((pts[i][1] + pts[i + 1][1]) / 2)}`;
+        }
+        const last = pts[pts.length - 1];
+        return d + `L${f(last[0])} ${f(last[1])}`;
+      };
+      const shape = dy => {
+        const top = xs.map(x => [x, EDGE - rise(x)]);
+        const bot = xs.map(x => [x, EDGE + depth(x) + dy * tp(x)]).reverse();
+        return `M0 ${f(top[0][1])}` + smooth(top) + `L${f(W)} ${f(bot[0][1])}` + smooth(bot) + 'Z';
+      };
+      // buz sarkıtları: yalnızca derin yumruların altından, birkaç tane
+      let icicles = '';
+      lobes.forEach(l => {
+        if (l.x < 8 || l.x > W - 8 || rnd() > 0.42) return;
+        const x = l.x + (rnd() - 0.5) * l.w * 0.5, y = EDGE + depth(x);
+        const len = Math.min(5 + rnd() * 9, EDGE + MAXD - y);
+        if (y < EDGE + 6 || len < 4) return;
+        const w = 3.5 + rnd() * 4;
+        icicles += `M${f(x - w / 2)} ${f(y - 1.5)}L${f(x + (rnd() - 0.5) * 1.5)} ${f(y + len)}L${f(x + w / 2)} ${f(y - 1.5)}Z`;
+      });
+      const svg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 " + f(W) + " " + H + "' preserveAspectRatio='none'>" +
+        "<defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#fff'/><stop offset='.55' stop-color='#f6fafe'/><stop offset='1' stop-color='#c6dcef'/></linearGradient></defs>" +
+        `<path fill='#9fc1e0' d='${shape(2.8)}'/>` +
+        (icicles ? `<path fill='#d6e9f9' d='${icicles}'/>` : '') +
+        `<path fill='url(#g)' d='${shape(0)}'/></svg>`;
+      return 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
+    }
+
+    // Ana kapların (header, ana panel, alt kartlar) üstündeki kar katmanları: ölçüleri ve şekilleri kaba göre verilir
+    const SNOW_EDGE = 16 / 40;      // çizimde kabın üst kenarının yüksekliğe oranı (yığının bu kadarı kenarın üstünde kalır)
+    const SNOW_TARGETS = [
+      { sel: '.header', seed: 7, big: true },
+      { sel: '.main-panel', seed: 19, big: true },
+      { sel: '.weather-card', seed: 5, big: false },
+      { sel: '.review-card', seed: 23, big: false },
+      { sel: '.currency-card', seed: 41, big: false }
+    ];
+    let snowTops = [];
+    function buildSnowTops() {
+      const box = $('snowtops');
+      box.innerHTML = '';
+      snowTops = SNOW_TARGETS.map(t => {
+        const el = document.createElement('i');
+        box.appendChild(el);
+        return { el, t, target: document.querySelector(t.sel), key: '' };
+      });
+      placeSnow();
+    }
+    function placeSnow() {
+      if (!snowTops.length) return;
+      const vw = window.innerWidth;
+      snowTops.forEach(rec => {
+        const { el, t, target } = rec;
+        if (!target) return;
+        const r = target.getBoundingClientRect();
+        const rad = parseFloat(window.getComputedStyle(target).borderTopLeftRadius) || 20;
+        const h = t.big ? Math.min(46, Math.max(28, vw * 0.024)) : Math.min(32, Math.max(20, vw * 0.0165));
+        const s = el.style;
+        s.left = r.left.toFixed(1) + 'px';
+        s.width = r.width.toFixed(1) + 'px';
+        s.top = (r.top - h * SNOW_EDGE).toFixed(1) + 'px';
+        s.height = h.toFixed(1) + 'px';
+        const key = Math.round(r.width) + 'x' + Math.round(h);
+        if (rec.key !== key) {                       // ölçü değişmediyse çizim yeniden üretilmez
+          rec.key = key;
+          const scale = h / 40;
+          s.backgroundImage = snowShape(t.seed, r.width / scale, true, rad * 0.9 / scale);
+        }
+      });
+    }
+
+    function buildHolidayDecor() {
+      // Kar taneleri: rastgele konum, boyut, hız; negatif gecikmeyle ekran baştan dolu başlar
+      const n = Math.max(0, Math.min(40, Number(CONFIG.holiday.snowflakes) || 0));
+      let flakes = '';
+      for (let i = 0; i < n; i++) {
+        const size = (3 + Math.random() * 3.5).toFixed(1);
+        const dur = 16 + Math.random() * 14;
+        flakes += `<i class="f${i % 3}" style="left:${(Math.random() * 100).toFixed(1)}%;width:${size}px;height:${size}px;opacity:${(0.5 + Math.random() * 0.4).toFixed(2)};animation-duration:${dur.toFixed(1)}s;animation-delay:-${(Math.random() * dur).toFixed(1)}s"></i>`;
+      }
+      $('snow').innerHTML = flakes;
+
+      // Kapların üstündeki kar yığınları: iki uzun, düzensiz SVG şeridi (kabın üstünde duran ve içine oturan)
+      document.body.style.setProperty('--snow-in', snowShape(31, 700, false, 0));
+      buildSnowTops();
+
+      // Işık zinciri: 12 sarkan tel kavisi, her kavisin üzerinde 3 ampul (3 gruba bölünüp sırayla yanıp söner)
+      const SW = 12, W = 1000, groups = ['', '', ''];
+      let wire = 'M0 4', k = 0;
+      for (let i = 0; i < SW; i++) {
+        wire += `Q${((i + 0.5) * W / SW).toFixed(1)} 26 ${((i + 1) * W / SW).toFixed(1)} 4`;
+        [0.2, 0.5, 0.8].forEach(t => {
+          const x = (i + t) * W / SW;
+          const y = 4 + 44 * t * (1 - t);           // kavis üzerindeki tel yüksekliği (viewBox 40 birim)
+          groups[k % 3] += `<b class="c${k % 4}" style="left:${(x / W * 100).toFixed(2)}%;top:${(y / 40 * 100).toFixed(1)}%"></b>`;
+          k++;
+        });
+      }
+      $('garland').innerHTML =
+        `<svg viewBox="0 0 ${W} 40" preserveAspectRatio="none" focusable="false"><path d="${wire}" fill="none" stroke="#3f566f" stroke-opacity=".9" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>` +
+        groups.map((g, i) => `<div class="g g${i}">${g}</div>`).join('');
+      decorBuilt = true;
+    }
+
+    function clearHolidayDecor() {
+      $('snow').innerHTML = '';
+      $('garland').innerHTML = '';
+      $('snowtops').innerHTML = '';
+      snowTops = [];
+      document.body.style.removeProperty('--snow-in');
+      decorBuilt = false;
+    }
+
+    // 1 Ocak'a kalan süre (Antalya saatiyle). 1 Ocak'ta kutlama, 2 Ocak'tan sonra gösterilecek bir şey yok (null)
+    function countdownInfo() {
+      const w = wallNow();
+      if (w.month === 1) return w.day === 1 ? { celebrate: true, year: w.year } : null;
+      const secs = Math.round((Date.UTC(w.year + 1, 0, 1) - Date.UTC(w.year, w.month - 1, w.day, w.hour, w.minute, w.second)) / 1000);
+      return { d: Math.floor(secs / 86400), h: Math.floor(secs % 86400 / 3600), m: Math.floor(secs % 3600 / 60), s: secs % 60, year: w.year + 1 };
+    }
+
+    function updateCountdown() {
+      if (!cdRefs) {
+        cdRefs = { d: $('cdD'), h: $('cdH'), m: $('cdM'), s: $('cdS'), sub: $('cdSub'), year: $('cdYear'), slide: slides.find(s => s.dataset.kind === 'countdown') };
+      }
+      const info = countdownInfo();
+      const changed = !!info !== !!holiday.cd;
+      holiday.cd = info;
+      if (changed) syncDots();
+      if (!info || !cdRefs.slide) return;
+      cdRefs.slide.classList.toggle('celebrate', !!info.celebrate);
+      if (info.celebrate) { setText(cdRefs.year, String(info.year)); return; }
+      const p = n => (n < 10 ? '0' : '') + n;
+      setText(cdRefs.d, p(info.d));
+      setText(cdRefs.h, p(info.h));
+      setText(cdRefs.m, p(info.m));
+      setText(cdRefs.s, p(info.s));
+      setText(cdRefs.sub, tr('cdUntil') + ' 1 January ' + info.year);
+    }
+
+    // Tema açıkken saniyede bir (saniye başına hizalı) geri sayımı günceller
+    function holidayLoop() {
+      window.clearTimeout(cdTimer);
+      cdTimer = 0;
+      if (!holiday.on) return;
+      updateCountdown();
+      cdTimer = window.setTimeout(holidayLoop, 1000 - (Date.now() % 1000) + 15);
+    }
+
+    const welcomeFor = lang => (holiday.greeting ? lang.festive : lang.welcome);
+
+    // Tarihe (veya ?holiday=on/off ayarına) göre temayı açar/kapatır. Dakikada bir tick() çağırır.
+    function updateHoliday() {
+      const prev = holiday;
+      const st = holidayState(wallNow());
+      holiday = { on: st.on, greeting: st.greeting, cd: st.on ? prev.cd : null };
+      const cl = document.body.classList;
+      cl.toggle('holiday', st.on);
+      cl.toggle('holiday-greeting', st.greeting);
+      if (st.on && !decorBuilt) buildHolidayDecor();
+      else if (st.on) placeSnow();                 // dakikada bir konumları tazeler (yazı tipi yüklenince vb.)
+      if (!st.on && decorBuilt) clearHolidayDecor();
+      if (st.on && !cdTimer) holidayLoop();
+      if (!st.on) { window.clearTimeout(cdTimer); cdTimer = 0; }
+      if (prev.on !== st.on || (prev.cd === null) !== (holiday.cd === null)) syncDots();
+      if (prev.greeting !== st.greeting) setText($('welcomeText'), welcomeFor(LANGUAGES[currentLanguageIndex]));
+    }
+
     // Dakikada bir (dakika başına hizalı) çalışır: saatler, tarih, tema, açık/kapalı durumu
     function tick() {
       window.clearTimeout(tickTimer);
       updateClocks();
       updateDate();
       applyTheme();
+      updateHoliday();
       updateTicker();
       tickTimer = window.setTimeout(tick, 60000 - (Date.now() % 60000) + 50);
     }
@@ -813,7 +1208,7 @@
       document.documentElement.lang = lang.code;
       const welcomeEl = $('welcomeText');
       const swap = () => {
-        welcomeEl.textContent = lang.welcome;
+        welcomeEl.textContent = welcomeFor(lang);
         welcomeEl.style.opacity = '1';
         welcomeEl.style.transform = 'translateY(0)';
         renderBandTexts();
@@ -1065,12 +1460,18 @@
     buildTicker();
     buildInfoBar();
     buildSlides();
+    updateHoliday();
     refreshImages();
     applyLanguage(true);
     tick();
     fetchWeather();
     fetchSea();
     fetchRates();
+
+    // Kar yığınları kabın ölçüsüne göre konumlandığı için ekran/yazı tipi değişince yeniden yerleştirilir
+    window.addEventListener('resize', placeSnow);
+    window.addEventListener('load', placeSnow);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeSnow);
 
     scheduleNextSlide();
     window.setInterval(rotateHeaderLanguage, CONFIG.languageDurationMs);
