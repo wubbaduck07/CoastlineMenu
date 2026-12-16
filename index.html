@@ -76,7 +76,7 @@
     body.theme-day .hotel-logo { background: #0E1622; padding: 8px 18px; border-radius: 16px; }
     .greeting { flex: 1; display: flex; align-items: center; justify-content: center; gap: 18px;
       font-family: var(--serif); font-style: italic; font-weight: 500; font-size: 60px; line-height: 1; letter-spacing: .005em; }
-    .greeting span { display: block; white-space: nowrap; transition: opacity 1.18s ease, transform 1.18s ease; }
+    .greeting span { display: block; white-space: nowrap; transition: opacity 0.6s ease, transform 1.8s ease; }
     .greet-ico { display: none; width: 30px; height: 30px; flex: none; color: var(--accent); }
     body.holiday-greeting .greet-ico { display: block; }
     .lang-dots { width: 430px; display: flex; justify-content: flex-end; gap: 10px; }
@@ -207,7 +207,7 @@
     .i-ico { width: 54px; height: 54px; flex: none; border-radius: 50%; border: 1px solid var(--line); color: var(--ink); display: flex; align-items: center; justify-content: center; }
     .info-item.key .i-ico { color: var(--accent); border-color: var(--accent); }
     .i-ico svg { width: 28px; height: 28px; }
-    .i-txt { min-width: 0; display: block; transition: opacity 1.18s ease; }
+    .i-txt { min-width: 0; display: block; transition: opacity 0.6s ease; }
     .i-txt .ttl { display: block; font-size: 14px; font-weight: 500; letter-spacing: .18em; color: var(--muted); white-space: nowrap; }
     .i-txt .value { display: block; margin-top: 4px; font-weight: 500; font-size: 29px; line-height: 1.15; letter-spacing: .01em; white-space: nowrap; font-variant-numeric: tabular-nums lining-nums; }
     .info-item.key .value { color: var(--accent); }
@@ -215,9 +215,9 @@
 
     .services { height: 112px; flex: none; display: flex; gap: 12px; list-style: none; }
     .svc { flex: 1; min-width: 0; padding: 16px 20px; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); display: flex; flex-direction: column; justify-content: space-between; }
-    .s-name { font-size: 13px; font-weight: 600; letter-spacing: .18em; color: var(--muted); white-space: nowrap; transition: opacity 1.18s ease; }
+    .s-name { font-size: 13px; font-weight: 600; letter-spacing: .18em; color: var(--muted); white-space: nowrap; transition: opacity 0.6s ease; }
     .s-hours { font-weight: 400; font-size: 25px; line-height: 1; font-variant-numeric: tabular-nums lining-nums; }
-    .s-state { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; letter-spacing: .08em; white-space: nowrap; transition: opacity 1.18s ease; }
+    .s-state { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; letter-spacing: .08em; white-space: nowrap; transition: opacity 0.6s ease; }
     .s-state i { width: 9px; height: 9px; border-radius: 50%; background: currentColor; flex: none; }
     .svc.open .s-state { color: var(--open); }
     .svc.closing .s-state { color: var(--closing); }
@@ -1016,7 +1016,7 @@
     welcomeEl.style.opacity = '0';
     welcomeEl.style.transform = 'translateY(5px)';
     document.body.classList.add('lang-swap');
-    window.setTimeout(swap, 1180);   // önce yazılar 1.18 sn'de kaybolur, sonra yeni dil 1.18 sn'de belirir
+    window.setTimeout(swap, 600);   // önce yazılar 1.18 sn'de kaybolur, sonra yeni dil 1.18 sn'de belirir
   }
 
   function rotateHeaderLanguage() {
