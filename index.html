@@ -101,8 +101,8 @@
     /* Menü: sol içecek, sağ yemek (aynı hizada) */
     .menu-slide { display: flex; gap: 44px; align-items: center; }
     .dish { width: 700px; height: 500px; display: flex; gap: 32px; }
-    .photo { position: relative; width: 300px; height: 500px; flex: none; overflow: hidden; isolation: isolate;
-      border-radius: 150px 150px 22px 22px; background: var(--ph); }
+    .photo { position: relative; width: 380px; height: 500px; flex: none; overflow: hidden; isolation: isolate;
+      border-radius: 100px 110px 110px 10px; background: var(--ph); }
     .photo img { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; object-fit: cover; visibility: hidden; transform-origin: center; }
     .slide.active .photo img.kb-in { animation: kb-in var(--kb-dur) ease-out both; }
     .slide.active .photo img.kb-out { animation: kb-out var(--kb-dur) ease-out both; }
@@ -113,7 +113,7 @@
     @keyframes kb-left { from { transform: scale(1.07) translateX(1.5%); } to { transform: scale(1.07) translateX(-1.5%); } }
     @keyframes kb-right { from { transform: scale(1.07) translateX(-1.5%); } to { transform: scale(1.07) translateX(1.5%); } }
     .dish-text { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: 6px; }
-    .dish-text h2 { font-family: var(--serif); font-weight: 600; font-size: 56px; line-height: 1.05; letter-spacing: -.005em; overflow-wrap: break-word; }
+    .dish-text h2 { font-family: var(--serif); font-weight: 600; font-size: 56px; line-height: 1.05; letter-spacing: -.005em; overflow-wrap: normal; word-break: normal; hyphens: manual; text-wrap: balance; }
     .dish-text .rule { margin: 22px 0; }
     .price { font-weight: 400; font-size: 44px; letter-spacing: .01em; font-variant-numeric: tabular-nums lining-nums; }
 
@@ -376,9 +376,9 @@
   const SERVICES = [
     { label: { tr: 'KAHVALTI', en: 'BREAKFAST',  ru: 'ЗАВТРАК'   }, open: '08:00', close: '10:30' },
     { label: { tr: 'RESTORAN', en: 'RESTAURANT', ru: 'РЕСТОРАН'  }, open: '12:00', close: '22:00' },
-    { label: { tr: 'LOBİ BAR', en: 'LOBBY BAR',  ru: 'ЛОББИ-БАР' }, open: '08:00', close: '24:00' },
+    { label: { tr: 'LOBI BAR', en: 'LOBBY BAR',  ru: 'ЛОББИ-БАР' }, open: '08:00', close: '24:00' },
     { label: { tr: 'HAVUZ',    en: 'POOL',       ru: 'БАССЕЙН'   }, open: '08:00', close: '20:00' },
-    { label: { tr: 'FİTNESS',  en: 'GYM',        ru: 'ФИТНЕС'    }, open: '10:00', close: '22:00' }
+    { label: { tr: 'FITNESS',  en: 'GYM',        ru: 'ФИТНЕС'    }, open: '10:00', close: '22:00' }
   ];
 
   // Sürekli görünen bilgi şeridi. Wi-Fi adı ve saatler (value) dilden bağımsızdır; başlık ve notlar dil döngüsüyle değişir.
@@ -535,6 +535,39 @@
           <div class="price">${item.price}</div>
         </div>
       </div>`;
+  }
+
+  // Menü adlarını kelime sınırından, dengeli iki satıra böler; tek kelime bile sığmıyorsa yazıyı biraz küçültür.
+  // (CSS'te kelime ortadan bölünmez; eski TV tarayıcılarında "text-wrap: balance" olmayabilir, bu yüzden elle yapılır.)
+  function fitTitles() {
+    document.querySelectorAll('.dish-text h2').forEach(h => {
+      const text = h.dataset.t || (h.dataset.t = h.textContent);
+      const words = text.split(' ');
+      h.style.fontSize = '';
+      h.textContent = '';
+      const W = h.clientWidth;
+      if (!W) { h.textContent = text; return; }
+      const probe = document.createElement('span');
+      probe.style.whiteSpace = 'nowrap';
+      h.appendChild(probe);
+      const wd = str => { probe.textContent = str; return probe.offsetWidth; };
+      const base = parseFloat(getComputedStyle(h).fontSize) || 56;
+      let lines = [text];
+      for (let size = base; size >= 36; size -= 2) {
+        h.style.fontSize = size + 'px';
+        if (Math.max.apply(null, words.map(wd)) > W) continue;            // tek kelime sığmıyor: küçült
+        if (wd(text) <= W) { lines = [text]; break; }                      // tek satıra sığıyor
+        let best = null;
+        for (let k = 1; k < words.length; k++) {
+          const a = words.slice(0, k).join(' '), b = words.slice(k).join(' ');
+          const m = Math.max(wd(a), wd(b));
+          if (m <= W && (!best || m < best.m)) best = { m, a, b };
+        }
+        if (best) { lines = [best.a, best.b]; break; }
+      }
+      h.textContent = '';
+      lines.forEach((ln, i) => { if (i) h.appendChild(document.createElement('br')); h.appendChild(document.createTextNode(ln)); });
+    });
   }
 
   function buildInfoBar() {
@@ -1242,6 +1275,9 @@
   buildInfoBar();
   buildRail();
   buildSlides();
+  fitTitles();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTitles);
+  window.addEventListener('load', fitTitles);
   updateHoliday();
   refreshImages();
   applyLanguage(true);
